@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import PlaceCard from '../place-card/place-card';
 import {OfferPreview} from '../../types/offer';
 
@@ -20,12 +21,13 @@ function OffersList({offers, variant = 'cities', onActiveOfferChange}: OffersLis
           key={offer.id}
           offer={offer}
           variant={variant}
-          onMouseEnter={() => onActiveOfferChange?.(offer.id)}
-          onMouseLeave={() => onActiveOfferChange?.(null)}
+          onActiveOfferChange={onActiveOfferChange}
         />
       ))}
     </div>
   );
 }
 
-export default OffersList;
+const MemoizedOffersList = memo(OffersList);
+
+export default MemoizedOffersList;

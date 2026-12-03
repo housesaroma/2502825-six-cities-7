@@ -1,3 +1,4 @@
+import {memo, useMemo} from 'react';
 import Review from '../review/review';
 import {Review as ReviewData} from '../../types/review';
 import {MAX_REVIEWS_COUNT} from '../../const';
@@ -7,9 +8,12 @@ type ReviewsListProps = {
 };
 
 function ReviewsList({reviews}: ReviewsListProps): JSX.Element {
-  const shownReviews = [...reviews]
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-    .slice(0, MAX_REVIEWS_COUNT);
+  const shownReviews = useMemo(
+    () => [...reviews]
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+      .slice(0, MAX_REVIEWS_COUNT),
+    [reviews]
+  );
 
   return (
     <>
@@ -21,4 +25,6 @@ function ReviewsList({reviews}: ReviewsListProps): JSX.Element {
   );
 }
 
-export default ReviewsList;
+const MemoizedReviewsList = memo(ReviewsList);
+
+export default MemoizedReviewsList;

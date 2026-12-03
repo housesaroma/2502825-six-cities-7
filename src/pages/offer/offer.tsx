@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {Link, useParams} from 'react-router-dom';
-import {AppRoute, AuthorizationStatus, MAX_NEARBY_COUNT} from '../../const';
+import {AppRoute, AuthorizationStatus} from '../../const';
 import ReviewForm from '../../components/review-form/review-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import Map from '../../components/map/map';
@@ -14,9 +14,10 @@ import {
   selectAuthorizationStatus,
   selectIsOfferLoading,
   selectIsOfferNotFound,
-  selectNearbyOffers,
   selectOffer,
+  selectOfferMapPoints,
   selectReviews,
+  selectShownNearbyOffers,
 } from '../../store/selectors';
 
 const MAX_IMAGES_COUNT = 6;
@@ -31,7 +32,8 @@ function OfferPage(): JSX.Element {
   const offer = useAppSelector(selectOffer);
   const isOfferLoading = useAppSelector(selectIsOfferLoading);
   const isOfferNotFound = useAppSelector(selectIsOfferNotFound);
-  const nearbyOffers = useAppSelector(selectNearbyOffers);
+  const shownNearbyOffers = useAppSelector(selectShownNearbyOffers);
+  const mapPoints = useAppSelector(selectOfferMapPoints);
   const reviews = useAppSelector(selectReviews);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
@@ -57,7 +59,6 @@ function OfferPage(): JSX.Element {
     title, description, type, price, rating, bedrooms, maxAdults,
     goods, host, images, isPremium, isFavorite, city,
   } = offer;
-  const shownNearbyOffers = nearbyOffers.slice(0, MAX_NEARBY_COUNT);
 
   return (
     <div className="page">
@@ -168,7 +169,7 @@ function OfferPage(): JSX.Element {
           <Map
             className="offer__map"
             city={city}
-            offers={[...shownNearbyOffers, offer]}
+            offers={mapPoints}
             activeOfferId={offer.id}
           />
         </section>

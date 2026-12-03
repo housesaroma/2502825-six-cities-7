@@ -9,15 +9,13 @@ import OfferPage from '../pages/offer/offer';
 import NotFoundPage from '../pages/not-found/not-found';
 import {useAppDispatch, useAppSelector} from '../hooks';
 import {checkAuthAction, fetchOffersAction} from '../store/api-actions';
-import {selectAuthorizationStatus, selectIsOffersLoading, selectOffers} from '../store/selectors';
+import {selectAuthorizationStatus, selectIsOffersLoading} from '../store/selectors';
 import Spinner from '../components/spinner/spinner';
 
 function App(): JSX.Element {
   const dispatch = useAppDispatch();
-  const offers = useAppSelector(selectOffers);
   const isOffersLoading = useAppSelector(selectIsOffersLoading);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
-  const favoriteOffers = offers.filter((offer) => offer.isFavorite);
 
   useEffect(() => {
     dispatch(fetchOffersAction());
@@ -37,7 +35,7 @@ function App(): JSX.Element {
           path={AppRoute.Favorites}
           element={
             <PrivateRoute>
-              <FavoritesPage offers={favoriteOffers} />
+              <FavoritesPage />
             </PrivateRoute>
           }
         />

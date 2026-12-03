@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {memo, useEffect, useRef} from 'react';
 import leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import useMap from '../../hooks/use-map';
@@ -57,4 +57,6 @@ function Map({className, city, offers, activeOfferId = null}: MapProps): JSX.Ele
   return <section className={`${className} map`} ref={mapRef}></section>;
 }
 
-export default Map;
+const MemoizedMap = memo(Map);
+
+export default MemoizedMap;

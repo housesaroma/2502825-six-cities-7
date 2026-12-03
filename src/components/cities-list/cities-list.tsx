@@ -1,4 +1,4 @@
-import {MouseEvent} from 'react';
+import {MouseEvent, memo} from 'react';
 import {CityName} from '../../const';
 
 type CitiesListProps = {
@@ -28,4 +28,6 @@ function CitiesList({cities, activeCity, onCityClick}: CitiesListProps): JSX.Ele
   );
 }
 
-export default CitiesList;
+const MemoizedCitiesList = memo(CitiesList);
+
+export default MemoizedCitiesList;

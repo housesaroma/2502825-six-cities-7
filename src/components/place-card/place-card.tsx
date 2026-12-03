@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {Link, generatePath} from 'react-router-dom';
 import {AppRoute} from '../../const';
 import {OfferPreview} from '../../types/offer';
@@ -11,11 +12,10 @@ const CardVariant = {
 type PlaceCardProps = {
   offer: OfferPreview;
   variant?: keyof typeof CardVariant;
-  onMouseEnter?: () => void;
-  onMouseLeave?: () => void;
+  onActiveOfferChange?: (id: OfferPreview['id'] | null) => void;
 };
 
-function PlaceCard({offer, variant = 'cities', onMouseEnter, onMouseLeave}: PlaceCardProps): JSX.Element {
+function PlaceCard({offer, variant = 'cities', onActiveOfferChange}: PlaceCardProps): JSX.Element {
   const {id, title, type, price, previewImage, isFavorite, isPremium, rating} = offer;
   const offerLink = generatePath(AppRoute.Offer, {id});
   const {width, height, infoClassName} = CardVariant[variant];
@@ -23,8 +23,8 @@ function PlaceCard({offer, variant = 'cities', onMouseEnter, onMouseLeave}: Plac
   return (
     <article
       className={`${variant}__card place-card`}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onMouseEnter={() => onActiveOfferChange?.(id)}
+      onMouseLeave={() => onActiveOfferChange?.(null)}
     >
       {isPremium && (
         <div className="place-card__mark">
@@ -67,4 +67,6 @@ function PlaceCard({offer, variant = 'cities', onMouseEnter, onMouseLeave}: Plac
   );
 }
 
-export default PlaceCard;
+const MemoizedPlaceCard = memo(PlaceCard);
+
+export default MemoizedPlaceCard;

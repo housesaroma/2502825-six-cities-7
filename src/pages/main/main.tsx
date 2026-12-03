@@ -1,13 +1,13 @@
-import {useMemo, useState} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {AppRoute, CITIES, SortType} from '../../const';
+import {AppRoute, CITIES, CityName, SortType} from '../../const';
 import OffersList from '../../components/offers-list/offers-list';
 import Map from '../../components/map/map';
 import CitiesList from '../../components/cities-list/cities-list';
 import SortOptions from '../../components/sort-options/sort-options';
 import HeaderNav from '../../components/header-nav/header-nav';
 import {useAppDispatch, useAppSelector} from '../../hooks';
-import {changeCity} from '../../store/action';
+import {changeCity} from '../../store/app-process/app-process';
 import {selectCity, selectCityOffers} from '../../store/selectors';
 import {sortOffers} from '../../utils';
 import {OfferPreview} from '../../types/offer';
@@ -21,6 +21,10 @@ function MainPage(): JSX.Element {
   const [activeSort, setActiveSort] = useState<SortType>(SortType.Popular);
   const [activeOfferId, setActiveOfferId] = useState<OfferPreview['id'] | null>(null);
   const sortedOffers = useMemo(() => sortOffers(offers, activeSort), [offers, activeSort]);
+  const handleCityClick = useCallback(
+    (cityName: CityName) => dispatch(changeCity(cityName)),
+    [dispatch]
+  );
   const city = CITIES.find(({name}) => name === activeCity) ?? CITIES[0];
 
   return (
@@ -42,7 +46,7 @@ function MainPage(): JSX.Element {
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
-            <CitiesList cities={cityNames} activeCity={activeCity} onCityClick={(cityName) => dispatch(changeCity(cityName))} />
+            <CitiesList cities={cityNames} activeCity={activeCity} onCityClick={handleCityClick} />
           </section>
         </div>
         <div className="cities">

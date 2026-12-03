@@ -13,6 +13,13 @@ export const APIRoute = {
   Logout: '/logout',
 } as const;
 
+export const NameSpace = {
+  App: 'APP',
+  Offers: 'OFFERS',
+  Offer: 'OFFER',
+  User: 'USER',
+} as const;
+
 export const AuthorizationStatus = {
   Auth: 'AUTH',
   NoAuth: 'NO_AUTH',
