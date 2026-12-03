@@ -8,7 +8,9 @@ export const AppRoute = {
 
 export const APIRoute = {
   Offers: '/offers',
+  Comments: '/comments',
   Login: '/login',
+  Logout: '/logout',
 } as const;
 
 export const AuthorizationStatus = {
