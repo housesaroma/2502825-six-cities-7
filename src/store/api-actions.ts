@@ -6,7 +6,7 @@ import {Offer, OfferPreview} from '../types/offer';
 import {Review, ReviewData} from '../types/review';
 import {AppDispatch, State} from '../types/state';
 import {AuthData, AuthInfo} from '../types/user';
-import {saveToken} from '../services/token';
+import {dropToken, saveToken} from '../services/token';
 import {
   addReview,
   fillOffers,
@@ -132,5 +132,22 @@ export const loginAction = createAsyncThunk<void, AuthData, {
     saveToken(data.token);
     dispatch(setUser(data));
     dispatch(requireAuthorization(AuthorizationStatus.Auth));
+  },
+);
+
+export const logoutAction = createAsyncThunk<void, undefined, {
+  dispatch: AppDispatch;
+  state: State;
+  extra: AxiosInstance;
+}>(
+  'user/logout',
+  async (_arg, {dispatch, extra: api}) => {
+    try {
+      await api.delete(APIRoute.Logout);
+    } finally {
+      dropToken();
+      dispatch(setUser(null));
+      dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+    }
   },
 );

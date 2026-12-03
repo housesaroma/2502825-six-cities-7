@@ -1,12 +1,20 @@
+import {MouseEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const';
-import {useAppSelector} from '../../hooks';
+import {useAppDispatch, useAppSelector} from '../../hooks';
+import {logoutAction} from '../../store/api-actions';
 import {selectAuthorizationStatus, selectFavoriteCount, selectUser} from '../../store/selectors';
 
 function HeaderNav(): JSX.Element {
+  const dispatch = useAppDispatch();
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const user = useAppSelector(selectUser);
   const favoriteCount = useAppSelector(selectFavoriteCount);
+
+  const handleSignOutClick = (evt: MouseEvent<HTMLAnchorElement>) => {
+    evt.preventDefault();
+    dispatch(logoutAction());
+  };
 
   if (authorizationStatus !== AuthorizationStatus.Auth || !user) {
     return (
@@ -36,7 +44,7 @@ function HeaderNav(): JSX.Element {
           </Link>
         </li>
         <li className="header__nav-item">
-          <Link className="header__nav-link" to={AppRoute.Main}>
+          <Link className="header__nav-link" to={AppRoute.Main} onClick={handleSignOutClick}>
             <span className="header__signout">Sign out</span>
           </Link>
         </li>
