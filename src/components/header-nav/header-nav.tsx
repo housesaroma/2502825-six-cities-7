@@ -1,4 +1,4 @@
-import {MouseEvent} from 'react';
+import {MouseEvent, memo} from 'react';
 import {Link} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const';
 import {useAppDispatch, useAppSelector} from '../../hooks';
@@ -53,4 +53,6 @@ function HeaderNav(): JSX.Element {
   );
 }
 
-export default HeaderNav;
+const MemoizedHeaderNav = memo(HeaderNav);
+
+export default MemoizedHeaderNav;

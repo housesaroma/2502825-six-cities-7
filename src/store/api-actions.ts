@@ -1,153 +1,91 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import {AxiosInstance, isAxiosError} from 'axios';
 import {StatusCodes} from 'http-status-codes';
-import {APIRoute, AuthorizationStatus} from '../const';
+import {APIRoute} from '../const';
 import {Offer, OfferPreview} from '../types/offer';
 import {Review, ReviewData} from '../types/review';
 import {AppDispatch, State} from '../types/state';
 import {AuthData, AuthInfo} from '../types/user';
 import {dropToken, saveToken} from '../services/token';
-import {
-  addReview,
-  fillOffers,
-  loadNearbyOffers,
-  loadOffer,
-  loadReviews,
-  requireAuthorization,
-  setOfferLoadingStatus,
-  setOfferNotFound,
-  setOffersLoadingStatus,
-  setUser,
-} from './action';
 
-export const fetchOffersAction = createAsyncThunk<void, undefined, {
+type ThunkConfig = {
   dispatch: AppDispatch;
   state: State;
   extra: AxiosInstance;
-}>(
-  'data/fetchOffers',
-  async (_arg, {dispatch, extra: api}) => {
-    dispatch(setOffersLoadingStatus(true));
+};
 
-    try {
-      const {data} = await api.get<OfferPreview[]>(APIRoute.Offers);
-      dispatch(fillOffers(data));
-    } finally {
-      dispatch(setOffersLoadingStatus(false));
-    }
+export const fetchOffersAction = createAsyncThunk<OfferPreview[], undefined, ThunkConfig>(
+  'data/fetchOffers',
+  async (_arg, {extra: api}) => {
+    const {data} = await api.get<OfferPreview[]>(APIRoute.Offers);
+    return data;
   },
 );
 
-export const fetchOfferAction = createAsyncThunk<void, Offer['id'], {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const fetchOfferAction = createAsyncThunk<Offer | null, Offer['id'], ThunkConfig>(
   'data/fetchOffer',
-  async (offerId, {dispatch, extra: api}) => {
-    dispatch(setOfferLoadingStatus(true));
-    dispatch(setOfferNotFound(false));
-    dispatch(loadOffer(null));
-
+  async (offerId, {extra: api}) => {
     try {
       const {data} = await api.get<Offer>(`${APIRoute.Offers}/${offerId}`);
-      dispatch(loadOffer(data));
+      return data;
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === StatusCodes.NOT_FOUND) {
-        dispatch(setOfferNotFound(true));
-        return;
+        return null;
       }
 
       throw error;
-    } finally {
-      dispatch(setOfferLoadingStatus(false));
     }
   },
 );
 
-export const fetchNearbyOffersAction = createAsyncThunk<void, Offer['id'], {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const fetchNearbyOffersAction = createAsyncThunk<OfferPreview[], Offer['id'], ThunkConfig>(
   'data/fetchNearbyOffers',
-  async (offerId, {dispatch, extra: api}) => {
-    dispatch(loadNearbyOffers([]));
+  async (offerId, {extra: api}) => {
     const {data} = await api.get<OfferPreview[]>(`${APIRoute.Offers}/${offerId}/nearby`);
-    dispatch(loadNearbyOffers(data));
+    return data;
   },
 );
 
-export const fetchReviewsAction = createAsyncThunk<void, Offer['id'], {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const fetchReviewsAction = createAsyncThunk<Review[], Offer['id'], ThunkConfig>(
   'data/fetchReviews',
-  async (offerId, {dispatch, extra: api}) => {
-    dispatch(loadReviews([]));
+  async (offerId, {extra: api}) => {
     const {data} = await api.get<Review[]>(`${APIRoute.Comments}/${offerId}`);
-    dispatch(loadReviews(data));
+    return data;
   },
 );
 
-export const postReviewAction = createAsyncThunk<void, ReviewData, {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const postReviewAction = createAsyncThunk<Review, ReviewData, ThunkConfig>(
   'data/postReview',
-  async ({offerId, comment, rating}, {dispatch, extra: api}) => {
+  async ({offerId, comment, rating}, {extra: api}) => {
     const {data} = await api.post<Review>(`${APIRoute.Comments}/${offerId}`, {comment, rating});
-    dispatch(addReview(data));
+    return data;
   },
 );
 
-export const checkAuthAction = createAsyncThunk<void, undefined, {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const checkAuthAction = createAsyncThunk<AuthInfo, undefined, ThunkConfig>(
   'user/checkAuth',
-  async (_arg, {dispatch, extra: api}) => {
-    try {
-      const {data} = await api.get<AuthInfo>(APIRoute.Login);
-      dispatch(setUser(data));
-      dispatch(requireAuthorization(AuthorizationStatus.Auth));
-    } catch {
-      dispatch(setUser(null));
-      dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
-    }
+  async (_arg, {extra: api}) => {
+    const {data} = await api.get<AuthInfo>(APIRoute.Login);
+    return data;
   },
 );
 
-export const loginAction = createAsyncThunk<void, AuthData, {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const loginAction = createAsyncThunk<AuthInfo, AuthData, ThunkConfig>(
   'user/login',
-  async ({email, password}, {dispatch, extra: api}) => {
+  async ({email, password}, {extra: api}) => {
     const {data} = await api.post<AuthInfo>(APIRoute.Login, {email, password});
     saveToken(data.token);
-    dispatch(setUser(data));
-    dispatch(requireAuthorization(AuthorizationStatus.Auth));
+    return data;
   },
 );
 
-export const logoutAction = createAsyncThunk<void, undefined, {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const logoutAction = createAsyncThunk<void, undefined, ThunkConfig>(
   'user/logout',
-  async (_arg, {dispatch, extra: api}) => {
+  async (_arg, {extra: api}) => {
     try {
       await api.delete(APIRoute.Logout);
     } finally {
       dropToken();
-      dispatch(setUser(null));
-      dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
     }
   },
 );

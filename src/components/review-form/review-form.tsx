@@ -1,4 +1,4 @@
-import {ChangeEvent, FormEvent, Fragment, useState} from 'react';
+import {ChangeEvent, FormEvent, Fragment, memo, useState} from 'react';
 import {CommentLength, RATING_OPTIONS} from '../../const';
 import {useAppDispatch} from '../../hooks';
 import {postReviewAction} from '../../store/api-actions';
@@ -100,4 +100,6 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
   );
 }
 
-export default ReviewForm;
+const MemoizedReviewForm = memo(ReviewForm);
+
+export default MemoizedReviewForm;
