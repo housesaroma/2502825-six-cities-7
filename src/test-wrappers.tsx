@@ -25,12 +25,18 @@ type ComponentWithMockStore = {
   mockAxiosAdapter: MockAdapter;
 };
 
-export function withStore(component: JSX.Element, initialState: Partial<State> = {}): ComponentWithMockStore {
+export function makeMockStore(initialState: Partial<State> = {}) {
   const axios = createAPI();
   const mockAxiosAdapter = new MockAdapter(axios);
   const middleware = [thunk.withExtraArgument(axios)];
   const mockStoreCreator = configureMockStore<State, Action<string>, AppThunkDispatch>(middleware);
   const mockStore = mockStoreCreator(makeFakeStore(initialState));
+
+  return {mockStore, mockAxiosAdapter};
+}
+
+export function withStore(component: JSX.Element, initialState: Partial<State> = {}): ComponentWithMockStore {
+  const {mockStore, mockAxiosAdapter} = makeMockStore(initialState);
 
   return {
     withStoreComponent: <Provider store={mockStore}>{component}</Provider>,
