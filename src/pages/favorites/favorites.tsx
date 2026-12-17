@@ -1,24 +1,38 @@
-import {useEffect} from 'react';
+import {useCallback, useEffect} from 'react';
 import {Link} from 'react-router-dom';
 import {AppRoute} from '../../const';
 import PlaceCard from '../../components/place-card/place-card';
 import HeaderNav from '../../components/header-nav/header-nav';
 import Spinner from '../../components/spinner/spinner';
 import FavoritesEmpty from '../../components/favorites-empty/favorites-empty';
+import ServerError from '../../components/server-error/server-error';
 import {useAppDispatch, useAppSelector} from '../../hooks';
 import {fetchFavoritesAction} from '../../store/api-actions';
-import {selectFavoriteOffersByCity, selectIsFavoritesLoading} from '../../store/selectors';
+import {
+  selectFavoriteOffersByCity,
+  selectHasFavoritesError,
+  selectIsFavoritesLoading,
+} from '../../store/selectors';
 
 function FavoritesPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const offersByCity = useAppSelector(selectFavoriteOffersByCity);
   const isFavoritesLoading = useAppSelector(selectIsFavoritesLoading);
+  const hasFavoritesError = useAppSelector(selectHasFavoritesError);
   const cities = Object.entries(offersByCity);
   const isEmpty = cities.length === 0;
 
-  useEffect(() => {
+  const loadFavorites = useCallback(() => {
     dispatch(fetchFavoritesAction());
   }, [dispatch]);
+
+  useEffect(() => {
+    loadFavorites();
+  }, [loadFavorites]);
+
+  if (hasFavoritesError && !isFavoritesLoading) {
+    return <ServerError onRetry={loadFavorites} />;
+  }
 
   if (isEmpty && isFavoritesLoading) {
     return <Spinner />;

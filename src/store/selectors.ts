@@ -9,11 +9,15 @@ export const selectOffers = (state: State) => state[NameSpace.Offers].offers;
 
 export const selectIsOffersLoading = (state: State) => state[NameSpace.Offers].isOffersLoading;
 
+export const selectHasOffersError = (state: State) => state[NameSpace.Offers].hasOffersError;
+
 export const selectOffer = (state: State) => state[NameSpace.Offer].offer;
 
 export const selectIsOfferLoading = (state: State) => state[NameSpace.Offer].isOfferLoading;
 
 export const selectIsOfferNotFound = (state: State) => state[NameSpace.Offer].isOfferNotFound;
+
+export const selectHasOfferError = (state: State) => state[NameSpace.Offer].hasOfferError;
 
 export const selectNearbyOffers = (state: State) => state[NameSpace.Offer].nearbyOffers;
 
@@ -26,6 +30,8 @@ export const selectUser = (state: State) => state[NameSpace.User].user;
 export const selectFavoriteOffers = (state: State) => state[NameSpace.Favorites].favorites;
 
 export const selectIsFavoritesLoading = (state: State) => state[NameSpace.Favorites].isFavoritesLoading;
+
+export const selectHasFavoritesError = (state: State) => state[NameSpace.Favorites].hasFavoritesError;
 
 export const selectFavoriteOffersByCity = createSelector(
   [selectFavoriteOffers],

@@ -71,9 +71,16 @@ export const makeFakeAuthInfo = (): AuthInfo => ({
 
 export const makeFakeStore = (initialState?: Partial<State>): State => ({
   [NameSpace.App]: {city: DEFAULT_CITY},
-  [NameSpace.Offers]: {offers: [], isOffersLoading: false},
-  [NameSpace.Offer]: {offer: null, isOfferLoading: false, isOfferNotFound: false, nearbyOffers: [], reviews: []},
-  [NameSpace.Favorites]: {favorites: [], isFavoritesLoading: false},
+  [NameSpace.Offers]: {offers: [], isOffersLoading: false, hasOffersError: false},
+  [NameSpace.Offer]: {
+    offer: null,
+    isOfferLoading: false,
+    isOfferNotFound: false,
+    hasOfferError: false,
+    nearbyOffers: [],
+    reviews: [],
+  },
+  [NameSpace.Favorites]: {favorites: [], isFavoritesLoading: false, hasFavoritesError: false},
   [NameSpace.User]: {authorizationStatus: AuthorizationStatus.NoAuth, user: null},
   ...initialState ?? {},
 });

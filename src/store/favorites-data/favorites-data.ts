@@ -6,11 +6,13 @@ import {changeFavoriteStatusAction, fetchFavoritesAction, logoutAction} from '..
 type FavoritesData = {
   favorites: OfferPreview[];
   isFavoritesLoading: boolean;
+  hasFavoritesError: boolean;
 };
 
 const initialState: FavoritesData = {
   favorites: [],
   isFavoritesLoading: false,
+  hasFavoritesError: false,
 };
 
 const clearFavorites = (state: FavoritesData) => {
@@ -25,6 +27,7 @@ export const favoritesData = createSlice({
     builder
       .addCase(fetchFavoritesAction.pending, (state) => {
         state.isFavoritesLoading = true;
+        state.hasFavoritesError = false;
       })
       .addCase(fetchFavoritesAction.fulfilled, (state, action) => {
         state.favorites = action.payload;
@@ -32,6 +35,7 @@ export const favoritesData = createSlice({
       })
       .addCase(fetchFavoritesAction.rejected, (state) => {
         state.isFavoritesLoading = false;
+        state.hasFavoritesError = true;
       })
       .addCase(changeFavoriteStatusAction.fulfilled, (state, action) => {
         const offer = action.payload;

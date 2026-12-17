@@ -1,8 +1,9 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {CITIES, NameSpace, SortType} from '../../const';
+import {fetchOffersAction} from '../../store/api-actions';
 import {changeCity} from '../../store/app-process/app-process';
-import {makeFakeOfferPreview} from '../../test-mocks';
+import {extractActionsTypes, makeFakeOfferPreview} from '../../test-mocks';
 import {withHistory, withStore} from '../../test-wrappers';
 import {OfferPreview} from '../../types/offer';
 import MainPage from './main';
@@ -19,9 +20,9 @@ describe('Page: MainPage', () => {
     city: {name: amsterdam.name, location: {...amsterdam.location}},
   };
 
-  const renderMainPage = (offers: OfferPreview[]) => {
+  const renderMainPage = (offers: OfferPreview[], hasOffersError = false) => {
     const {withStoreComponent, mockStore} = withStore(withHistory(<MainPage />), {
-      [NameSpace.Offers]: {offers, isOffersLoading: false},
+      [NameSpace.Offers]: {offers, isOffersLoading: false, hasOffersError},
     });
     render(withStoreComponent);
 
@@ -39,6 +40,27 @@ describe('Page: MainPage', () => {
     expect(screen.getAllByRole('article')).toHaveLength(parisOffers.length);
     expect(screen.queryByText(amsterdamOffer.title)).not.toBeInTheDocument();
     expect(document.querySelector('.cities__map')).toBeInTheDocument();
+  });
+
+  it('should use singular form when there is one offer', () => {
+    renderMainPage([parisOffers[0]]);
+
+    expect(screen.getByText('1 place to stay in Paris')).toBeInTheDocument();
+  });
+
+  it('should render server error instead of empty state when offers failed to load', () => {
+    renderMainPage([], true);
+
+    expect(screen.getByText('Server is not available')).toBeInTheDocument();
+    expect(screen.queryByText('No places to stay available')).not.toBeInTheDocument();
+  });
+
+  it('should reload offers on "Try again" click', async () => {
+    const mockStore = renderMainPage([], true);
+
+    await userEvent.click(screen.getByRole('button', {name: 'Try again'}));
+
+    expect(extractActionsTypes(mockStore.getActions())).toContain(fetchOffersAction.pending.type);
   });
 
   it('should render empty state when active city has no offers', () => {

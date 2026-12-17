@@ -11,11 +11,13 @@ import {
 type OffersData = {
   offers: OfferPreview[];
   isOffersLoading: boolean;
+  hasOffersError: boolean;
 };
 
 const initialState: OffersData = {
   offers: [],
   isOffersLoading: false,
+  hasOffersError: false,
 };
 
 const resetFavorites = (state: OffersData) => {
@@ -32,6 +34,7 @@ export const offersData = createSlice({
     builder
       .addCase(fetchOffersAction.pending, (state) => {
         state.isOffersLoading = true;
+        state.hasOffersError = false;
       })
       .addCase(fetchOffersAction.fulfilled, (state, action) => {
         state.offers = action.payload;
@@ -39,6 +42,7 @@ export const offersData = createSlice({
       })
       .addCase(fetchOffersAction.rejected, (state) => {
         state.isOffersLoading = false;
+        state.hasOffersError = true;
       })
       .addCase(fetchFavoritesAction.fulfilled, (state, action) => {
         const favoriteIds = new Set(action.payload.map(({id}) => id));

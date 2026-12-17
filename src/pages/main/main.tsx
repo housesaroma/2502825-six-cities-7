@@ -7,9 +7,11 @@ import CitiesList from '../../components/cities-list/cities-list';
 import MainEmpty from '../../components/main-empty/main-empty';
 import SortOptions from '../../components/sort-options/sort-options';
 import HeaderNav from '../../components/header-nav/header-nav';
+import ServerError from '../../components/server-error/server-error';
 import {useAppDispatch, useAppSelector} from '../../hooks';
+import {fetchOffersAction} from '../../store/api-actions';
 import {changeCity} from '../../store/app-process/app-process';
-import {selectCity, selectCityOffers} from '../../store/selectors';
+import {selectCity, selectCityOffers, selectHasOffersError} from '../../store/selectors';
 import {sortOffers} from '../../utils';
 import {OfferPreview} from '../../types/offer';
 
@@ -19,6 +21,7 @@ function MainPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const activeCity = useAppSelector(selectCity);
   const offers = useAppSelector(selectCityOffers);
+  const hasOffersError = useAppSelector(selectHasOffersError);
   const [activeSort, setActiveSort] = useState<SortType>(SortType.Popular);
   const [activeOfferId, setActiveOfferId] = useState<OfferPreview['id'] | null>(null);
   const sortedOffers = useMemo(() => sortOffers(offers, activeSort), [offers, activeSort]);
@@ -28,6 +31,16 @@ function MainPage(): JSX.Element {
   );
   const city = CITIES.find(({name}) => name === activeCity) ?? CITIES[0];
   const isEmpty = offers.length === 0;
+
+  if (hasOffersError) {
+    return (
+      <ServerError
+        onRetry={() => {
+          dispatch(fetchOffersAction());
+        }}
+      />
+    );
+  }
 
   return (
     <div className="page page--gray page--main">
@@ -58,7 +71,7 @@ function MainPage(): JSX.Element {
             <div className="cities__places-container container">
               <section className="cities__places places">
                 <h2 className="visually-hidden">Places</h2>
-                <b className="places__found">{offers.length} places to stay in {city.name}</b>
+                <b className="places__found">{offers.length} {offers.length === 1 ? 'place' : 'places'} to stay in {city.name}</b>
                 <SortOptions activeSort={activeSort} onSortChange={setActiveSort} />
                 <OffersList offers={sortedOffers} onActiveOfferChange={setActiveOfferId} />
               </section>

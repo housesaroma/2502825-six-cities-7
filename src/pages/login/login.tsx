@@ -1,9 +1,11 @@
-import {FormEvent, useRef} from 'react';
+import {FormEvent, useRef, useState} from 'react';
 import {Link, Navigate} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const';
 import {useAppDispatch, useAppSelector} from '../../hooks';
 import {loginAction} from '../../store/api-actions';
+import {changeCity} from '../../store/app-process/app-process';
 import {selectAuthorizationStatus} from '../../store/selectors';
+import {getRandomCity} from '../../utils';
 
 const PASSWORD_PATTERN = '(?=.*[A-Za-z])(?=.*\\d)\\S+';
 const passwordRegExp = new RegExp(`^${PASSWORD_PATTERN}$`);
@@ -12,6 +14,11 @@ function LoginPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const formRef = useRef<HTMLFormElement>(null);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const [randomCity] = useState(getRandomCity);
+
+  const handleCityClick = () => {
+    dispatch(changeCity(randomCity));
+  };
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
@@ -75,8 +82,8 @@ function LoginPage(): JSX.Element {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={AppRoute.Main}>
-                <span>Amsterdam</span>
+              <Link className="locations__item-link" to={AppRoute.Main} onClick={handleCityClick}>
+                <span>{randomCity}</span>
               </Link>
             </div>
           </section>

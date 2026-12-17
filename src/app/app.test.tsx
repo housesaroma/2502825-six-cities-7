@@ -53,7 +53,7 @@ describe('Application Routing', () => {
     mockHistory.push(AppRoute.Main);
 
     renderApp({
-      [NameSpace.Offers]: {offers: [], isOffersLoading: true},
+      [NameSpace.Offers]: {offers: [], isOffersLoading: true, hasOffersError: false},
     });
 
     expect(screen.getByText('Loading...')).toBeInTheDocument();
@@ -83,10 +83,20 @@ describe('Application Routing', () => {
     mockHistory.push(AppRoute.Main);
 
     renderApp({
-      [NameSpace.Offers]: {offers, isOffersLoading: false},
+      [NameSpace.Offers]: {offers, isOffersLoading: false, hasOffersError: false},
     });
 
     expect(screen.getByText(`${offers.length} places to stay in Paris`)).toBeInTheDocument();
+  });
+
+  it('should render server error on "/" when offers failed to load', () => {
+    mockHistory.push(AppRoute.Main);
+
+    renderApp({
+      [NameSpace.Offers]: {offers: [], isOffersLoading: false, hasOffersError: true},
+    });
+
+    expect(screen.getByText('Server is not available')).toBeInTheDocument();
   });
 
   it('should render "LoginPage" when unauthorized user navigate to "/login"', () => {
