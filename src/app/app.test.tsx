@@ -1,0 +1,120 @@
+import {render, screen} from '@testing-library/react';
+import {createMemoryHistory, MemoryHistory} from 'history';
+import {AppRoute, AuthorizationStatus, NameSpace} from '../const';
+import {makeFakeAuthInfo, makeFakeOffer, makeFakeOfferPreview, makeFakeStore} from '../test-mocks';
+import {withHistory, withStore} from '../test-wrappers';
+import {State} from '../types/state';
+import App from './app';
+
+const makeAuthState = (): Partial<State> => ({
+  [NameSpace.User]: {authorizationStatus: AuthorizationStatus.Auth, user: makeFakeAuthInfo()},
+});
+
+describe('Application Routing', () => {
+  let mockHistory: MemoryHistory;
+
+  const renderApp = (initialState: Partial<State> = {}) => {
+    const {withStoreComponent} = withStore(withHistory(<App />, mockHistory), initialState);
+    render(withStoreComponent);
+  };
+
+  beforeEach(() => {
+    mockHistory = createMemoryHistory();
+  });
+
+  it('should render "Spinner" while authorization status is unknown', () => {
+    mockHistory.push(AppRoute.Main);
+
+    renderApp({
+      [NameSpace.User]: {authorizationStatus: AuthorizationStatus.Unknown, user: null},
+    });
+
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+  });
+
+  it('should render "MainPage" when user navigate to "/"', () => {
+    mockHistory.push(AppRoute.Main);
+
+    renderApp();
+
+    expect(screen.getByText('Cities')).toBeInTheDocument();
+    expect(screen.getByText('No places to stay available')).toBeInTheDocument();
+  });
+
+  it('should render offers count on "MainPage" when there are offers in active city', () => {
+    const offers = [makeFakeOfferPreview(), makeFakeOfferPreview()];
+    mockHistory.push(AppRoute.Main);
+
+    renderApp({
+      [NameSpace.Offers]: {offers, isOffersLoading: false},
+    });
+
+    expect(screen.getByText(`${offers.length} places to stay in Paris`)).toBeInTheDocument();
+  });
+
+  it('should render "LoginPage" when unauthorized user navigate to "/login"', () => {
+    mockHistory.push(AppRoute.Login);
+
+    renderApp();
+
+    expect(screen.getByRole('heading', {name: 'Sign in'})).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Email')).toBeInTheDocument();
+  });
+
+  it('should redirect to "MainPage" when authorized user navigate to "/login"', () => {
+    mockHistory.push(AppRoute.Login);
+
+    renderApp(makeAuthState());
+
+    expect(mockHistory.location.pathname).toBe(AppRoute.Main);
+    expect(screen.getByText('Cities')).toBeInTheDocument();
+  });
+
+  it('should render "FavoritesPage" when authorized user navigate to "/favorites"', () => {
+    mockHistory.push(AppRoute.Favorites);
+
+    renderApp(makeAuthState());
+
+    expect(screen.getByText('Nothing yet saved.')).toBeInTheDocument();
+  });
+
+  it('should redirect to "LoginPage" when unauthorized user navigate to "/favorites"', () => {
+    mockHistory.push(AppRoute.Favorites);
+
+    renderApp();
+
+    expect(mockHistory.location.pathname).toBe(AppRoute.Login);
+    expect(screen.getByRole('heading', {name: 'Sign in'})).toBeInTheDocument();
+  });
+
+  it('should render "OfferPage" when user navigate to "/offer/:id"', () => {
+    const offer = makeFakeOffer();
+    mockHistory.push(`/offer/${offer.id}`);
+
+    renderApp({
+      [NameSpace.Offer]: {...makeFakeStore()[NameSpace.Offer], offer},
+    });
+
+    expect(screen.getByRole('heading', {name: offer.title})).toBeInTheDocument();
+    expect(screen.getByText('Other places in the neighbourhood')).toBeInTheDocument();
+  });
+
+  it('should render "NotFoundPage" when offer does not exist', () => {
+    mockHistory.push('/offer/unknown-id');
+
+    renderApp({
+      [NameSpace.Offer]: {...makeFakeStore()[NameSpace.Offer], isOfferNotFound: true},
+    });
+
+    expect(screen.getByText('404. Page not found')).toBeInTheDocument();
+  });
+
+  it('should render "NotFoundPage" when user navigate to non-existent route', () => {
+    mockHistory.push('/non-existent-route');
+
+    renderApp();
+
+    expect(screen.getByText('404. Page not found')).toBeInTheDocument();
+    expect(screen.getByRole('link', {name: 'Go to main page'})).toBeInTheDocument();
+  });
+});

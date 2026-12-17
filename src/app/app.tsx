@@ -1,5 +1,5 @@
 import {useEffect} from 'react';
-import {BrowserRouter, Route, Routes} from 'react-router-dom';
+import {Route, Routes} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../const';
 import PrivateRoute from '../components/private-route/private-route';
 import MainPage from '../pages/main/main';
@@ -33,22 +33,20 @@ function App(): JSX.Element {
   }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path={AppRoute.Main} element={<MainPage />} />
-        <Route path={AppRoute.Login} element={<LoginPage />} />
-        <Route
-          path={AppRoute.Favorites}
-          element={
-            <PrivateRoute>
-              <FavoritesPage />
-            </PrivateRoute>
-          }
-        />
-        <Route path={AppRoute.Offer} element={<OfferPage />} />
-        <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route path={AppRoute.Main} element={<MainPage />} />
+      <Route path={AppRoute.Login} element={<LoginPage />} />
+      <Route
+        path={AppRoute.Favorites}
+        element={
+          <PrivateRoute>
+            <FavoritesPage />
+          </PrivateRoute>
+        }
+      />
+      <Route path={AppRoute.Offer} element={<OfferPage />} />
+      <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
+    </Routes>
   );
 }
 

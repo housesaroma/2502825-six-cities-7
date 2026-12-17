@@ -4,6 +4,7 @@ import {AppRoute} from '../../const';
 import PlaceCard from '../../components/place-card/place-card';
 import HeaderNav from '../../components/header-nav/header-nav';
 import Spinner from '../../components/spinner/spinner';
+import FavoritesEmpty from '../../components/favorites-empty/favorites-empty';
 import {useAppDispatch, useAppSelector} from '../../hooks';
 import {fetchFavoritesAction} from '../../store/api-actions';
 import {selectFavoriteOffersByCity, selectIsFavoritesLoading} from '../../store/selectors';
@@ -41,13 +42,7 @@ function FavoritesPage(): JSX.Element {
       <main className={`page__main page__main--favorites${isEmpty ? ' page__main--favorites-empty' : ''}`}>
         <div className="page__favorites-container container">
           {isEmpty ? (
-            <section className="favorites favorites--empty">
-              <h1 className="visually-hidden">Favorites (empty)</h1>
-              <div className="favorites__status-wrapper">
-                <b className="favorites__status">Nothing yet saved.</b>
-                <p className="favorites__status-description">Save properties to narrow down search or plan your future trips.</p>
-              </div>
-            </section>
+            <FavoritesEmpty />
           ) : (
             <section className="favorites">
               <h1 className="favorites__title">Saved listing</h1>
