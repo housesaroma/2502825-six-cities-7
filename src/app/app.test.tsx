@@ -1,7 +1,14 @@
 import {render, screen} from '@testing-library/react';
 import {createMemoryHistory, MemoryHistory} from 'history';
 import {AppRoute, AuthorizationStatus, NameSpace} from '../const';
-import {makeFakeAuthInfo, makeFakeOffer, makeFakeOfferPreview, makeFakeStore} from '../test-mocks';
+import {checkAuthAction, fetchFavoritesAction, fetchOffersAction} from '../store/api-actions';
+import {
+  extractActionsTypes,
+  makeFakeAuthInfo,
+  makeFakeOffer,
+  makeFakeOfferPreview,
+  makeFakeStore,
+} from '../test-mocks';
 import {withHistory, withStore} from '../test-wrappers';
 import {State} from '../types/state';
 import App from './app';
@@ -14,12 +21,42 @@ describe('Application Routing', () => {
   let mockHistory: MemoryHistory;
 
   const renderApp = (initialState: Partial<State> = {}) => {
-    const {withStoreComponent} = withStore(withHistory(<App />, mockHistory), initialState);
+    const {withStoreComponent, mockStore} = withStore(withHistory(<App />, mockHistory), initialState);
     render(withStoreComponent);
+
+    return mockStore;
   };
 
   beforeEach(() => {
     mockHistory = createMemoryHistory();
+  });
+
+  it('should load offers and check authorization on start', () => {
+    mockHistory.push(AppRoute.Main);
+
+    const actionTypes = extractActionsTypes(renderApp().getActions());
+
+    expect(actionTypes).toContain(fetchOffersAction.pending.type);
+    expect(actionTypes).toContain(checkAuthAction.pending.type);
+    expect(actionTypes).not.toContain(fetchFavoritesAction.pending.type);
+  });
+
+  it('should load favorites when user is authorized', () => {
+    mockHistory.push(AppRoute.Main);
+
+    const actionTypes = extractActionsTypes(renderApp(makeAuthState()).getActions());
+
+    expect(actionTypes).toContain(fetchFavoritesAction.pending.type);
+  });
+
+  it('should render "Spinner" while offers are loading', () => {
+    mockHistory.push(AppRoute.Main);
+
+    renderApp({
+      [NameSpace.Offers]: {offers: [], isOffersLoading: true},
+    });
+
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
   });
 
   it('should render "Spinner" while authorization status is unknown', () => {
