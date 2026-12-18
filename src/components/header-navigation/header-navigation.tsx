@@ -45,7 +45,7 @@ function HeaderNavigation(): JSX.Element {
         </li>
         <li className="header__nav-item">
           <Link className="header__nav-link" to={AppRoute.Main} onClick={handleLogoutClick}>
-            <span className="header__signout">Log Out</span>
+            <span className="header__signout">Sign out</span>
           </Link>
         </li>
       </ul>
