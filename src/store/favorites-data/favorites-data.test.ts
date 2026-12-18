@@ -6,6 +6,7 @@ describe('FavoritesData Slice', () => {
   const initialState = {
     favorites: [],
     isFavoritesLoading: false,
+    hasFavoritesError: false,
   };
 
   it('should return initial state with empty action', () => {
@@ -18,7 +19,7 @@ describe('FavoritesData Slice', () => {
 
   it('should return current state with empty action', () => {
     const emptyAction = {type: ''};
-    const state = {favorites: [makeFakeOfferPreview()], isFavoritesLoading: true};
+    const state = {favorites: [makeFakeOfferPreview()], isFavoritesLoading: true, hasFavoritesError: false};
 
     const result = favoritesData.reducer(state, emptyAction);
 
@@ -33,8 +34,8 @@ describe('FavoritesData Slice', () => {
 
   it('should set favorites and "isFavoritesLoading" to "false" with "fetchFavoritesAction.fulfilled"', () => {
     const favorites = [{...makeFakeOfferPreview(), isFavorite: true}];
-    const state = {favorites: [], isFavoritesLoading: true};
-    const expectedState = {favorites, isFavoritesLoading: false};
+    const state = {favorites: [], isFavoritesLoading: true, hasFavoritesError: false};
+    const expectedState = {favorites, isFavoritesLoading: false, hasFavoritesError: false};
 
     const result = favoritesData.reducer(state, {type: fetchFavoritesAction.fulfilled.type, payload: favorites});
 
@@ -42,11 +43,20 @@ describe('FavoritesData Slice', () => {
   });
 
   it('should set "isFavoritesLoading" to "false" with "fetchFavoritesAction.rejected"', () => {
-    const state = {favorites: [], isFavoritesLoading: true};
+    const state = {favorites: [], isFavoritesLoading: true, hasFavoritesError: false};
 
     const result = favoritesData.reducer(state, {type: fetchFavoritesAction.rejected.type});
 
     expect(result.isFavoritesLoading).toBe(false);
+    expect(result.hasFavoritesError).toBe(true);
+  });
+
+  it('should reset "hasFavoritesError" with "fetchFavoritesAction.pending"', () => {
+    const state = {favorites: [], isFavoritesLoading: false, hasFavoritesError: true};
+
+    const result = favoritesData.reducer(state, {type: fetchFavoritesAction.pending.type});
+
+    expect(result.hasFavoritesError).toBe(false);
   });
 
   it('should add offer to favorites with "changeFavoriteStatusAction.fulfilled"', () => {
@@ -60,7 +70,7 @@ describe('FavoritesData Slice', () => {
   it('should remove offer from favorites with "changeFavoriteStatusAction.fulfilled"', () => {
     const offer = {...makeFakeOfferPreview(), isFavorite: true};
     const otherOffer = {...makeFakeOfferPreview(), isFavorite: true};
-    const state = {favorites: [offer, otherOffer], isFavoritesLoading: false};
+    const state = {favorites: [offer, otherOffer], isFavoritesLoading: false, hasFavoritesError: false};
 
     const result = favoritesData.reducer(state, {
       type: changeFavoriteStatusAction.fulfilled.type,
@@ -71,7 +81,7 @@ describe('FavoritesData Slice', () => {
   });
 
   it('should clear favorites with "logoutAction.fulfilled"', () => {
-    const state = {favorites: [makeFakeOfferPreview()], isFavoritesLoading: false};
+    const state = {favorites: [makeFakeOfferPreview()], isFavoritesLoading: false, hasFavoritesError: false};
 
     const result = favoritesData.reducer(state, {type: logoutAction.fulfilled.type});
 
@@ -79,7 +89,7 @@ describe('FavoritesData Slice', () => {
   });
 
   it('should clear favorites with "logoutAction.rejected"', () => {
-    const state = {favorites: [makeFakeOfferPreview()], isFavoritesLoading: false};
+    const state = {favorites: [makeFakeOfferPreview()], isFavoritesLoading: false, hasFavoritesError: false};
 
     const result = favoritesData.reducer(state, {type: logoutAction.rejected.type});
 

@@ -4,11 +4,16 @@ import {createMemoryHistory} from 'history';
 import {Route, Routes} from 'react-router-dom';
 import {APIRoute, AppRoute, AuthorizationStatus, NameSpace} from '../../const';
 import {loginAction} from '../../store/api-actions';
+import {changeCity} from '../../store/app-process/app-process';
 import {extractActionsTypes, makeFakeAuthInfo} from '../../test-mocks';
 import {withHistory, withStore} from '../../test-wrappers';
 import LoginPage from './login';
 
 describe('Page: LoginPage', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const fillForm = async (email: string, password: string) => {
     await userEvent.type(screen.getByPlaceholderText('Email'), email);
     await userEvent.type(screen.getByPlaceholderText('Password'), password);
@@ -63,6 +68,28 @@ describe('Page: LoginPage', () => {
       email: 'keks@mail.ru',
       password: 'secret1',
     });
+  });
+
+  it('should render random city from the list', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const {withStoreComponent} = withStore(withHistory(<LoginPage />));
+
+    render(withStoreComponent);
+
+    expect(screen.getByRole('link', {name: 'Amsterdam'})).toHaveAttribute('href', AppRoute.Main);
+  });
+
+  it('should set random city and navigate to main page on city click', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.9);
+    const mockHistory = createMemoryHistory();
+    mockHistory.push(AppRoute.Login);
+    const {withStoreComponent, mockStore} = withStore(withHistory(<LoginPage />, mockHistory));
+    render(withStoreComponent);
+
+    await userEvent.click(screen.getByRole('link', {name: 'Dusseldorf'}));
+
+    expect(mockStore.getActions()).toEqual([changeCity('Dusseldorf')]);
+    expect(mockHistory.location.pathname).toBe(AppRoute.Main);
   });
 
   it('should not dispatch "loginAction" when password has no digit', async () => {

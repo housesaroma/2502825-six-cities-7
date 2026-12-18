@@ -1,5 +1,9 @@
-import {SortType} from './const';
+import {CITIES, CityName, SortType} from './const';
 import {OfferPreview} from './types/offer';
+
+export function getRandomCity(): CityName {
+  return CITIES[Math.floor(Math.random() * CITIES.length)].name;
+}
 
 export function sortOffers(offers: OfferPreview[], sortType: SortType): OfferPreview[] {
   switch (sortType) {

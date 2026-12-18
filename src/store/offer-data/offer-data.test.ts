@@ -13,6 +13,7 @@ describe('OfferData Slice', () => {
     offer: null,
     isOfferLoading: false,
     isOfferNotFound: false,
+    hasOfferError: false,
     nearbyOffers: [],
     reviews: [],
   };
@@ -35,7 +36,7 @@ describe('OfferData Slice', () => {
   });
 
   it('should reset offer and set "isOfferLoading" to "true" with "fetchOfferAction.pending"', () => {
-    const state = {...initialState, offer: makeFakeOffer(), isOfferNotFound: true};
+    const state = {...initialState, offer: makeFakeOffer(), isOfferNotFound: true, hasOfferError: true};
     const expectedState = {...initialState, isOfferLoading: true};
 
     const result = offerData.reducer(state, {type: fetchOfferAction.pending.type});
@@ -62,12 +63,13 @@ describe('OfferData Slice', () => {
     expect(result).toEqual(expectedState);
   });
 
-  it('should set "isOfferLoading" to "false" with "fetchOfferAction.rejected"', () => {
+  it('should set "isOfferLoading" to "false" and "hasOfferError" to "true" with "fetchOfferAction.rejected"', () => {
     const state = {...initialState, isOfferLoading: true};
+    const expectedState = {...initialState, hasOfferError: true};
 
     const result = offerData.reducer(state, {type: fetchOfferAction.rejected.type});
 
-    expect(result).toEqual(initialState);
+    expect(result).toEqual(expectedState);
   });
 
   it('should clear nearby offers with "fetchNearbyOffersAction.pending"', () => {

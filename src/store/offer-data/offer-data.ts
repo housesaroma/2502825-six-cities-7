@@ -14,6 +14,7 @@ type OfferData = {
   offer: Offer | null;
   isOfferLoading: boolean;
   isOfferNotFound: boolean;
+  hasOfferError: boolean;
   nearbyOffers: OfferPreview[];
   reviews: Review[];
 };
@@ -22,6 +23,7 @@ const initialState: OfferData = {
   offer: null,
   isOfferLoading: false,
   isOfferNotFound: false,
+  hasOfferError: false,
   nearbyOffers: [],
   reviews: [],
 };
@@ -36,6 +38,7 @@ export const offerData = createSlice({
         state.offer = null;
         state.isOfferLoading = true;
         state.isOfferNotFound = false;
+        state.hasOfferError = false;
       })
       .addCase(fetchOfferAction.fulfilled, (state, action) => {
         state.offer = action.payload;
@@ -44,6 +47,7 @@ export const offerData = createSlice({
       })
       .addCase(fetchOfferAction.rejected, (state) => {
         state.isOfferLoading = false;
+        state.hasOfferError = true;
       })
       .addCase(fetchNearbyOffersAction.pending, (state) => {
         state.nearbyOffers = [];

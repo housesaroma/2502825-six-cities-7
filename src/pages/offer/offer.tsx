@@ -1,4 +1,4 @@
-import {useEffect} from 'react';
+import {useCallback, useEffect} from 'react';
 import {Link, useParams} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const';
 import ReviewForm from '../../components/review-form/review-form';
@@ -8,11 +8,13 @@ import OffersList from '../../components/offers-list/offers-list';
 import HeaderNav from '../../components/header-nav/header-nav';
 import FavoriteButton from '../../components/favorite-button/favorite-button';
 import Spinner from '../../components/spinner/spinner';
+import ServerError from '../../components/server-error/server-error';
 import NotFoundPage from '../not-found/not-found';
 import {useAppDispatch, useAppSelector} from '../../hooks';
 import {fetchNearbyOffersAction, fetchOfferAction, fetchReviewsAction} from '../../store/api-actions';
 import {
   selectAuthorizationStatus,
+  selectHasOfferError,
   selectIsOfferLoading,
   selectIsOfferNotFound,
   selectOffer,
@@ -33,12 +35,13 @@ function OfferPage(): JSX.Element {
   const offer = useAppSelector(selectOffer);
   const isOfferLoading = useAppSelector(selectIsOfferLoading);
   const isOfferNotFound = useAppSelector(selectIsOfferNotFound);
+  const hasOfferError = useAppSelector(selectHasOfferError);
   const shownNearbyOffers = useAppSelector(selectShownNearbyOffers);
   const mapPoints = useAppSelector(selectOfferMapPoints);
   const reviews = useAppSelector(selectReviews);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
-  useEffect(() => {
+  const loadOffer = useCallback(() => {
     if (!id) {
       return;
     }
@@ -47,6 +50,14 @@ function OfferPage(): JSX.Element {
     dispatch(fetchNearbyOffersAction(id));
     dispatch(fetchReviewsAction(id));
   }, [dispatch, id]);
+
+  useEffect(() => {
+    loadOffer();
+  }, [loadOffer]);
+
+  if (hasOfferError && !isOfferLoading) {
+    return <ServerError onRetry={loadOffer} />;
+  }
 
   if (isOfferNotFound && !isOfferLoading) {
     return <NotFoundPage />;

@@ -9,10 +9,10 @@ import FavoritesPage from './favorites';
 describe('Page: FavoritesPage', () => {
   const amsterdam = CITIES[3];
 
-  const renderFavoritesPage = (favorites: OfferPreview[], isFavoritesLoading = false) => {
+  const renderFavoritesPage = (favorites: OfferPreview[], isFavoritesLoading = false, hasFavoritesError = false) => {
     const {withStoreComponent, mockStore} = withStore(withHistory(<FavoritesPage />), {
       [NameSpace.User]: {authorizationStatus: AuthorizationStatus.Auth, user: makeFakeAuthInfo()},
-      [NameSpace.Favorites]: {favorites, isFavoritesLoading},
+      [NameSpace.Favorites]: {favorites, isFavoritesLoading, hasFavoritesError},
     });
     const {container} = render(withStoreComponent);
 
@@ -52,6 +52,13 @@ describe('Page: FavoritesPage', () => {
 
     expect(screen.getByText('Nothing yet saved.')).toBeInTheDocument();
     expect(container.firstElementChild).toHaveClass('page--favorites-empty');
+  });
+
+  it('should render server error when favorites failed to load', () => {
+    renderFavoritesPage([], false, true);
+
+    expect(screen.getByText('Server is not available')).toBeInTheDocument();
+    expect(screen.queryByText('Nothing yet saved.')).not.toBeInTheDocument();
   });
 
   it('should render spinner while favorites are loading', () => {

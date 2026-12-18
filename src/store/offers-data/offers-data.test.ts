@@ -11,6 +11,7 @@ describe('OffersData Slice', () => {
   const initialState = {
     offers: [],
     isOffersLoading: false,
+    hasOffersError: false,
   };
 
   it('should return initial state with empty action', () => {
@@ -23,7 +24,7 @@ describe('OffersData Slice', () => {
 
   it('should return current state with empty action', () => {
     const emptyAction = {type: ''};
-    const state = {offers: [makeFakeOfferPreview()], isOffersLoading: true};
+    const state = {offers: [makeFakeOfferPreview()], isOffersLoading: true, hasOffersError: false};
 
     const result = offersData.reducer(state, emptyAction);
 
@@ -38,26 +39,35 @@ describe('OffersData Slice', () => {
 
   it('should set offers and "isOffersLoading" to "false" with "fetchOffersAction.fulfilled"', () => {
     const offers = [makeFakeOfferPreview(), makeFakeOfferPreview()];
-    const state = {offers: [], isOffersLoading: true};
-    const expectedState = {offers, isOffersLoading: false};
+    const state = {offers: [], isOffersLoading: true, hasOffersError: false};
+    const expectedState = {offers, isOffersLoading: false, hasOffersError: false};
 
     const result = offersData.reducer(state, {type: fetchOffersAction.fulfilled.type, payload: offers});
 
     expect(result).toEqual(expectedState);
   });
 
-  it('should set "isOffersLoading" to "false" with "fetchOffersAction.rejected"', () => {
-    const state = {offers: [], isOffersLoading: true};
+  it('should set "isOffersLoading" to "false" and "hasOffersError" to "true" with "fetchOffersAction.rejected"', () => {
+    const state = {offers: [], isOffersLoading: true, hasOffersError: false};
 
     const result = offersData.reducer(state, {type: fetchOffersAction.rejected.type});
 
     expect(result.isOffersLoading).toBe(false);
+    expect(result.hasOffersError).toBe(true);
+  });
+
+  it('should reset "hasOffersError" with "fetchOffersAction.pending"', () => {
+    const state = {offers: [], isOffersLoading: false, hasOffersError: true};
+
+    const result = offersData.reducer(state, {type: fetchOffersAction.pending.type});
+
+    expect(result.hasOffersError).toBe(false);
   });
 
   it('should mark favorite offers with "fetchFavoritesAction.fulfilled"', () => {
     const favoriteOffer = makeFakeOfferPreview();
     const otherOffer = {...makeFakeOfferPreview(), isFavorite: true};
-    const state = {offers: [favoriteOffer, otherOffer], isOffersLoading: false};
+    const state = {offers: [favoriteOffer, otherOffer], isOffersLoading: false, hasOffersError: false};
 
     const result = offersData.reducer(state, {
       type: fetchFavoritesAction.fulfilled.type,
@@ -70,7 +80,7 @@ describe('OffersData Slice', () => {
 
   it('should update offer favorite status with "changeFavoriteStatusAction.fulfilled"', () => {
     const offer = makeFakeOfferPreview();
-    const state = {offers: [offer], isOffersLoading: false};
+    const state = {offers: [offer], isOffersLoading: false, hasOffersError: false};
 
     const result = offersData.reducer(state, {
       type: changeFavoriteStatusAction.fulfilled.type,
@@ -84,6 +94,7 @@ describe('OffersData Slice', () => {
     const state = {
       offers: [{...makeFakeOfferPreview(), isFavorite: true}, {...makeFakeOfferPreview(), isFavorite: true}],
       isOffersLoading: false,
+      hasOffersError: false,
     };
 
     const result = offersData.reducer(state, {type: logoutAction.fulfilled.type});
@@ -95,6 +106,7 @@ describe('OffersData Slice', () => {
     const state = {
       offers: [{...makeFakeOfferPreview(), isFavorite: true}],
       isOffersLoading: false,
+      hasOffersError: false,
     };
 
     const result = offersData.reducer(state, {type: logoutAction.rejected.type});

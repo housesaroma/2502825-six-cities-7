@@ -1,4 +1,5 @@
 import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {createMemoryHistory} from 'history';
 import {Route, Routes} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus, MAX_NEARBY_COUNT, NameSpace} from '../../const';
@@ -56,6 +57,26 @@ describe('Page: OfferPage', () => {
     renderOfferPage('unknown-id', {isOfferNotFound: true});
 
     expect(screen.getByText('404. Page not found')).toBeInTheDocument();
+  });
+
+  it('should render server error instead of endless spinner when offer failed to load', () => {
+    renderOfferPage('some-id', {hasOfferError: true});
+
+    expect(screen.getByText('Server is not available')).toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+  });
+
+  it('should reload offer data on "Try again" click', async () => {
+    const {mockStore} = renderOfferPage('some-id', {hasOfferError: true});
+    mockStore.clearActions();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Try again'}));
+
+    expect(extractActionsTypes(mockStore.getActions())).toEqual(expect.arrayContaining([
+      fetchOfferAction.pending.type,
+      fetchNearbyOffersAction.pending.type,
+      fetchReviewsAction.pending.type,
+    ]));
   });
 
   it('should render full offer info', () => {

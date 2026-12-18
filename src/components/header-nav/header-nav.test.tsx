@@ -28,7 +28,7 @@ describe('Component: HeaderNav', () => {
     const favorites = [makeFakeOfferPreview(), makeFakeOfferPreview()];
     const {withStoreComponent} = withStore(withHistory(<HeaderNav />), {
       [NameSpace.User]: {authorizationStatus: AuthorizationStatus.Auth, user},
-      [NameSpace.Favorites]: {favorites, isFavoritesLoading: false},
+      [NameSpace.Favorites]: {favorites, isFavoritesLoading: false, hasFavoritesError: false},
     });
 
     render(withStoreComponent);
