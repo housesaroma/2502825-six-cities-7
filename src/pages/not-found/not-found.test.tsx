@@ -31,6 +31,6 @@ describe('Page: NotFoundPage', () => {
     render(wrappedComponent);
 
     expect(screen.getByText(user.email)).toBeInTheDocument();
-    expect(screen.getByText('Log Out')).toBeInTheDocument();
+    expect(screen.getByText('Sign out')).toBeInTheDocument();
   });
 });

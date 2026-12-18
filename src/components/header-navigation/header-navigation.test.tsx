@@ -21,10 +21,10 @@ describe('Component: HeaderNavigation', () => {
     render(wrappedComponent);
 
     expect(screen.getByText('Sign in')).toBeInTheDocument();
-    expect(screen.queryByText('Log Out')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sign out')).not.toBeInTheDocument();
   });
 
-  it('should render email, favorites count and "Log Out" when user is authorized', () => {
+  it('should render email, favorites count and "Sign out" when user is authorized', () => {
     const user = makeFakeAuthInfo();
     const favorites = [makeFakeOfferPreview(), makeFakeOfferPreview()];
     const {wrappedComponent} = wrapWithStore(wrapWithHistory(<HeaderNavigation />), {
@@ -36,7 +36,7 @@ describe('Component: HeaderNavigation', () => {
 
     expect(screen.getByText(user.email)).toBeInTheDocument();
     expect(screen.getByText(String(favorites.length))).toHaveClass('header__favorite-count');
-    expect(screen.getByText('Log Out')).toBeInTheDocument();
+    expect(screen.getByText('Sign out')).toBeInTheDocument();
     expect(screen.queryByText('Sign in')).not.toBeInTheDocument();
   });
 
@@ -61,12 +61,12 @@ describe('Component: HeaderNavigation', () => {
     expect(mockHistory.location.pathname).toBe(AppRoute.Favorites);
   });
 
-  it('should dispatch "logoutAction" on "Log Out" click', async () => {
+  it('should dispatch "logoutAction" on "Sign out" click', async () => {
     const {wrappedComponent, mockStore, mockAxiosAdapter} = wrapWithStore(wrapWithHistory(<HeaderNavigation />), makeAuthState());
     mockAxiosAdapter.onDelete(APIRoute.Logout).reply(StatusCodes.NO_CONTENT);
     render(wrappedComponent);
 
-    await userEvent.click(screen.getByText('Log Out'));
+    await userEvent.click(screen.getByText('Sign out'));
 
     await waitFor(() => {
       expect(extractActionsTypes(mockStore.getActions())).toEqual([
